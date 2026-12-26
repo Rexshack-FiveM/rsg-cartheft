@@ -34,6 +34,9 @@ See DOCS.md for details.
 Uses the shared webhook system of rsg-core, channel `cartheft`. Set `set rsg_webhook_cartheft "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) in server.cfg. Nothing is sent until a webhook is set.
 Logged: cars handed in with the pay (`Config.LogPaid`), the staff command (`Config.LogAdmin`) and, off by default, orders taken (`Config.LogTaken`) and orders that failed (`Config.LogLost`).
 
+## 1.0.1: number plate recognition
+With rsg-anpr running, a car that was reported to the police is on their watch list for 20 minutes (`Config.Police.anpr`), or until it is handed in. Cameras along the roads and patrol cars recognise its plate. Avoid the cameras: they stand next to main roads.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

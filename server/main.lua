@@ -234,9 +234,17 @@ local function spawnCar(src, o)
 end
 
 ---------------------------------------------------------------- the lock
+-- The plate goes on the watch list of rsg-anpr when that runs, and off again when the car is gone.
+local function anpr(fn, ...)
+    if GetResourceState('rsg-anpr') ~= 'started' then return end
+    local args = table.pack(...)
+    pcall(function() exports['rsg-anpr'][fn](exports['rsg-anpr'], table.unpack(args, 1, args.n)) end)
+end
+
 local function report(o)
     if o.reported or not o.veh or not DoesEntityExist(o.veh) then return end
     o.reported = true
+    anpr('Flag', o.plate, 'stolen', '', Config.Police.anpr or 20)
     tracked[o.id] = { veh = o.veh, till = os.time() + Config.Police.track, nextAt = os.time() + Config.Police.every }
     local pos = GetEntityCoords(o.veh)
     for _, id in ipairs(police()) do TriggerClientEvent('rsg-cartheft:client:police', id, o.id, pos, o.model, o.plate) end
@@ -321,6 +329,7 @@ Callback.register('deliver', function(src, id)
     local good = condition(o.veh)
     local sum = math.floor(o.pay * (1 - Config.DamageLoss / 100 * (1 - good)) + 0.5)
     orders[src], tracked[o.id] = nil, nil -- before paying, so one car is never paid twice
+    anpr('Unflag', o.plate)
     send(src, nil)
     -- Everybody gets out before the car goes into the garage.
     for _, p in ipairs(GetPlayers()) do
